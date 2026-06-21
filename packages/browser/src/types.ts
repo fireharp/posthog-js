@@ -29,6 +29,7 @@ import type { WebExperiments } from './web-experiments'
 import type { PostHogConversations } from './extensions/conversations/posthog-conversations'
 import type { PostHogFeatureFlags } from './posthog-featureflags'
 import type { PostHogLogs } from './posthog-logs'
+import type { TagManager } from './extensions/tag-manager'
 
 // ============================================================================
 // Re-export public types from @posthog/types
@@ -114,6 +115,17 @@ export type {
 } from '@posthog/types'
 export type { LogSdkContext } from '@posthog/core'
 
+// Tag management types
+export type {
+    BrowserTagAction,
+    ServerTagAction,
+    TagCondition,
+    TagDefinition,
+    TagManagementConfig,
+    TagManagementPublication,
+    TagTrigger,
+} from '@posthog/types'
+
 // Re-export KnownUnsafeEditableEvent from @posthog/core for backwards compatibility
 export type { KnownUnsafeEditableEvent } from '@posthog/core'
 
@@ -137,6 +149,7 @@ import type {
     PostHogConfig as BasePostHogConfig,
     PostHog as BasePostHogInterface,
     RequestResponse,
+    TagManagementConfig,
 } from '@posthog/types'
 
 /* Small override from the base class to make it more specific to the browser/src/posthog-core.ts file
@@ -176,6 +189,7 @@ export type PostHogConfig = Omit<BasePostHogConfig, 'loaded'> & {
         conversations?: ExtensionConstructor<PostHogConversations>
         featureFlags?: ExtensionConstructor<PostHogFeatureFlags>
         logs?: ExtensionConstructor<PostHogLogs>
+        tagManager?: ExtensionConstructor<TagManager>
     }
 }
 
@@ -419,6 +433,11 @@ export interface RemoteConfig {
      * Conversations widget configuration
      */
     conversations?: boolean | ConversationsRemoteConfig
+
+    /**
+     * Tag management configuration for browser-executable tags.
+     */
+    tagManagement?: TagManagementConfig | false
 }
 
 /**

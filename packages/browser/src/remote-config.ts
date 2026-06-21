@@ -84,17 +84,18 @@ export class RemoteConfigLoader {
     }
 
     /**
-     * Refresh feature flags for long-running sessions.
-     * Calls reloadFeatureFlags() directly rather than re-fetching config — the initial
-     * config load already determined whether flags are enabled, and reloadFeatureFlags()
-     * is a no-op when flags are disabled. This avoids an unnecessary network round-trip.
+     * Refresh remote config for long-running sessions.
+     * This intentionally re-fetches config, not only feature flags, so remote settings
+     * like tag management rules update without requiring a page reload.
      */
     refresh(): void {
         if (this._instance._shouldDisableFlags() || !document || document.visibilityState === 'hidden') {
             return
         }
 
-        this._instance.reloadFeatureFlags()
+        this._loadRemoteConfigJSON((config) => {
+            this._onRemoteConfig(config)
+        })
     }
 
     private _startRefreshInterval(): void {

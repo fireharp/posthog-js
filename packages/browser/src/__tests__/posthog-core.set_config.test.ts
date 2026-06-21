@@ -223,4 +223,36 @@ describe('posthog.set_config', () => {
             expect(posthog.config.disable_session_recording).toBe(true)
         })
     })
+
+    describe('tag management config', () => {
+        it('should update disable_tag_management config', () => {
+            const token = uuidv7()
+            const posthog = defaultPostHog().init(token, { disable_tag_management: false }, token)!
+
+            posthog.set_config({ disable_tag_management: true })
+
+            expect(posthog.config.disable_tag_management).toBe(true)
+        })
+
+        it('should expose start/stop helpers using the same config path', () => {
+            const token = uuidv7()
+            const posthog = defaultPostHog().init(token, { disable_tag_management: false }, token)!
+            const tagManager = {
+                started: true,
+                startIfEnabledOrStop: jest.fn(() => {
+                    tagManager.started = !posthog.config.disable_tag_management
+                }),
+            }
+            posthog.tagManager = tagManager as any
+
+            posthog.stopTagManagement()
+            expect(posthog.config.disable_tag_management).toBe(true)
+            expect(posthog.tagManagementStarted()).toBe(false)
+
+            posthog.startTagManagement()
+            expect(posthog.config.disable_tag_management).toBe(false)
+            expect(posthog.tagManagementStarted()).toBe(true)
+            expect(posthog.tagManager?.startIfEnabledOrStop).toHaveBeenCalled()
+        })
+    })
 })

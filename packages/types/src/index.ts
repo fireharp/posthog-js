@@ -87,6 +87,17 @@ export type { SurveyRenderReason } from './survey'
 // Toolbar types
 export type { ToolbarParams, ToolbarUserIntent, ToolbarSource, ToolbarVersion } from './toolbar'
 
+// Tag management types
+export type {
+    BrowserTagAction,
+    ServerTagAction,
+    TagCondition,
+    TagDefinition,
+    TagManagementConfig,
+    TagManagementPublication,
+    TagTrigger,
+} from './tag-management'
+
 // Tree-shakeable extension types
 export type { TreeShakeableConfig, TreeShakeable } from './tree-shakeable'
 

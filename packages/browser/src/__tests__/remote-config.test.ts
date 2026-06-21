@@ -161,13 +161,21 @@ describe('RemoteConfigLoader', () => {
     })
 
     describe('refresh', () => {
-        it('calls reloadFeatureFlags directly without fetching config', () => {
+        it('fetches and applies remote config', () => {
+            const refreshedConfig = { tagManagement: false } as RemoteConfig
+            posthog._send_request = jest
+                .fn()
+                .mockImplementation(({ callback }) => callback?.({ json: refreshedConfig }))
             const loader = new RemoteConfigLoader(posthog)
             loader.refresh()
 
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalled()
-            expect(posthog._send_request).not.toHaveBeenCalled()
-            expect(posthog._onRemoteConfig).not.toHaveBeenCalled()
+            expect(posthog._send_request).toHaveBeenCalledWith({
+                method: 'GET',
+                url: 'https://test.com/array/testtoken/config',
+                callback: expect.any(Function),
+            })
+            expect(posthog._onRemoteConfig).toHaveBeenCalledWith(refreshedConfig)
+            expect(posthog.featureFlags.ensureFlagsLoaded).toHaveBeenCalled()
         })
 
         it('is a no-op when flags are disabled', () => {
@@ -176,7 +184,7 @@ describe('RemoteConfigLoader', () => {
             const loader = new RemoteConfigLoader(posthog)
             loader.refresh()
 
-            expect(posthog.reloadFeatureFlags).not.toHaveBeenCalled()
+            expect(posthog._send_request).not.toHaveBeenCalled()
         })
     })
 
@@ -193,13 +201,13 @@ describe('RemoteConfigLoader', () => {
             loader.load()
 
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalledTimes(1)
+            expect(posthog._send_request).toHaveBeenCalledTimes(1)
 
             loader.stop()
 
             jest.advanceTimersByTime(5 * 60 * 1000)
             // Should not be called again after stop
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalledTimes(1)
+            expect(posthog._send_request).toHaveBeenCalledTimes(1)
         })
     })
 
@@ -221,7 +229,7 @@ describe('RemoteConfigLoader', () => {
 
             // Interval fires while hidden — should be a no-op
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).not.toHaveBeenCalled()
+            expect(posthog._send_request).not.toHaveBeenCalled()
 
             loader.stop()
             Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
@@ -236,14 +244,14 @@ describe('RemoteConfigLoader', () => {
 
             // Interval fires while hidden — no refresh
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).not.toHaveBeenCalled()
+            expect(posthog._send_request).not.toHaveBeenCalled()
 
             // Tab becomes visible
             Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
 
             // Next interval fires while visible — should refresh
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalledTimes(1)
+            expect(posthog._send_request).toHaveBeenCalledTimes(1)
 
             loader.stop()
         })
@@ -258,14 +266,14 @@ describe('RemoteConfigLoader', () => {
 
                     // Re-import with no globals document to simulate browser extension background contexts.
                     const { RemoteConfigLoader: NoDocumentRemoteConfigLoader } = await import('../remote-config')
-                    const reloadFeatureFlags = jest.fn()
+                    const sendRequest = jest.fn()
 
                     new NoDocumentRemoteConfigLoader({
                         _shouldDisableFlags: () => false,
-                        reloadFeatureFlags,
+                        _send_request: sendRequest,
                     } as any).refresh()
 
-                    expect(reloadFeatureFlags).not.toHaveBeenCalled()
+                    expect(sendRequest).not.toHaveBeenCalled()
                 })
             } finally {
                 jest.dontMock('../utils/globals')
@@ -291,11 +299,11 @@ describe('RemoteConfigLoader', () => {
 
             // Default interval (5 min) should not trigger refresh
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).not.toHaveBeenCalled()
+            expect(posthog._send_request).not.toHaveBeenCalled()
 
             // Custom interval (10 min) should trigger refresh
             jest.advanceTimersByTime(5 * 60 * 1000) // total: 10 minutes
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalledTimes(1)
+            expect(posthog._send_request).toHaveBeenCalledTimes(1)
 
             loader.stop()
         })
@@ -308,7 +316,7 @@ describe('RemoteConfigLoader', () => {
 
             // Even after a long time, no refresh should occur
             jest.advanceTimersByTime(30 * 60 * 1000) // 30 minutes
-            expect(posthog.reloadFeatureFlags).not.toHaveBeenCalled()
+            expect(posthog._send_request).not.toHaveBeenCalled()
 
             loader.stop()
         })
@@ -321,7 +329,7 @@ describe('RemoteConfigLoader', () => {
 
             // Should use default 5 minute interval
             jest.advanceTimersByTime(5 * 60 * 1000)
-            expect(posthog.reloadFeatureFlags).toHaveBeenCalledTimes(1)
+            expect(posthog._send_request).toHaveBeenCalledTimes(1)
 
             loader.stop()
         })

@@ -517,6 +517,21 @@ export interface PostHog {
     sessionRecordingStarted(): boolean
 
     /**
+     * Enable tag management by setting `disable_tag_management` to false.
+     */
+    startTagManagement(): void
+
+    /**
+     * Disable tag management by setting `disable_tag_management` to true.
+     */
+    stopTagManagement(): void
+
+    /**
+     * Check whether tag management is currently active.
+     */
+    tagManagementStarted(): boolean
+
+    /**
      * The session recording instance. May be undefined if session recording is not initialized.
      */
     sessionRecording?: {

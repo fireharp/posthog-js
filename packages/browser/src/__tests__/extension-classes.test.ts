@@ -44,6 +44,7 @@ describe('__extensionClasses enrollment', () => {
         expect(posthog.conversations).toBeUndefined()
         expect(posthog.logs).toBeUndefined()
         expect(posthog.experiments).toBeUndefined()
+        expect(posthog.tagManager).toBeUndefined()
     })
 
     it('initializes no extensions when none are provided and no defaults exist', async () => {
@@ -68,6 +69,7 @@ describe('__extensionClasses enrollment', () => {
         expect(posthog.conversations).toBeUndefined()
         expect(posthog.logs).toBeUndefined()
         expect(posthog.experiments).toBeUndefined()
+        expect(posthog.tagManager).toBeUndefined()
     })
 
     it('__extensionClasses overrides __defaultExtensionClasses', async () => {
@@ -134,6 +136,7 @@ describe('__extensionClasses enrollment', () => {
         expect(posthog.conversations).toBeDefined()
         expect(posthog.logs).toBeDefined()
         expect(posthog.experiments).toBeDefined()
+        expect(posthog.tagManager).toBeDefined()
     })
 })
 
@@ -169,6 +172,7 @@ describe('extension lifecycle', () => {
                 'sessionRecording',
                 'siteApps',
                 'surveys',
+                'tagManager',
                 'toolbar',
                 'tracingHeaders',
                 'webVitalsAutocapture',

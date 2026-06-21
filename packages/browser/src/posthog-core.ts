@@ -133,6 +133,7 @@ import type { Extension } from './extensions/types'
 import type { Toolbar } from './extensions/toolbar'
 import type { PostHogFeatureFlags } from './posthog-featureflags'
 import type { WebExperiments } from './web-experiments'
+import type { TagManager } from './extensions/tag-manager'
 
 /*
 SIMPLE STYLE GUIDE:
@@ -243,6 +244,7 @@ export const defaultConfig = (defaults?: ConfigDefaults): PostHogConfig => ({
     cookie_expiration: 365,
     upgrade: false,
     disable_session_recording: false,
+    disable_tag_management: false,
     disable_persistence: false,
     disable_web_experiments: true, // disabled in beta.
     disable_surveys: false,
@@ -417,6 +419,7 @@ export class PostHog implements PostHogInterface {
     _retryQueue?: RetryQueue
     sessionRecording?: SessionRecording
     externalIntegrations?: ExternalIntegrations
+    tagManager?: TagManager
     webPerformance = new DeprecatedWebPerformanceObserver()
 
     _initialPageviewCaptured: boolean
@@ -877,6 +880,9 @@ export class PostHog implements PostHogInterface {
         }
         if (ext.logs) {
             this._extensions.push((this.logs = this.logs ?? new ext.logs(this)))
+        }
+        if (ext.tagManager) {
+            this._extensions.push((this.tagManager = this.tagManager ?? new ext.tagManager(this)))
         }
         if (ext.conversations) {
             this._extensions.push((this.conversations = this.conversations ?? new ext.conversations(this)))
@@ -3243,6 +3249,7 @@ export class PostHog implements PostHogInterface {
             this.surveys?.loadIfEnabled()
             this._sync_opt_out_with_persistence()
             this.externalIntegrations?.startIfEnabledOrStop()
+            this.tagManager?.startIfEnabledOrStop()
         }
     }
 
@@ -3362,6 +3369,39 @@ export class PostHog implements PostHogInterface {
      */
     sessionRecordingStarted(): boolean {
         return !!this.sessionRecording?.started
+    }
+
+    /**
+     * turns tag management on, and updates the config option `disable_tag_management` to false
+     *
+     * {@label Tag management}
+     *
+     * @public
+     */
+    startTagManagement(): void {
+        this.set_config({ disable_tag_management: false })
+    }
+
+    /**
+     * turns tag management off, and updates the config option `disable_tag_management` to true
+     *
+     * {@label Tag management}
+     *
+     * @public
+     */
+    stopTagManagement(): void {
+        this.set_config({ disable_tag_management: true })
+    }
+
+    /**
+     * returns a boolean indicating whether tag management is currently active
+     *
+     * {@label Tag management}
+     *
+     * @public
+     */
+    tagManagementStarted(): boolean {
+        return !!this.tagManager?.started
     }
 
     /**

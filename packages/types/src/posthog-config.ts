@@ -968,6 +968,15 @@ export interface PostHogConfig {
     disable_session_recording: boolean
 
     /**
+     * Determines whether PostHog should disable tag management.
+     *
+     * When disabled, browser tag management config can still be loaded, but no browser tags will fire.
+     *
+     * @default false
+     */
+    disable_tag_management: boolean
+
+    /**
      * Determines whether PostHog should disable persistence.
      * If set to `true`, the library will not save any data to the browser. It will also delete any data previously saved to the browser.
      *

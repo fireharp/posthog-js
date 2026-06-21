@@ -155,6 +155,10 @@ exports[`config snapshot for PostHogConfig 1`] = `
     "false",
     "true"
   ],
+  "disable_tag_management": [
+    "false",
+    "true"
+  ],
   "disable_persistence": [
     "false",
     "true"
